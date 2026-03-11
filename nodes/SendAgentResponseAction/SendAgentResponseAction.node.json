@@ -1,0 +1,11 @@
+{
+  "node": "n8n-nodes-flowbotai.sendAgentResponse",
+  "nodeVersion": "1",
+  "codexVersion": "1.0",
+  "categories": ["Productivity"],
+  "subcategories": {
+    "Productivity": ["FlowbotAI"]
+  },
+  "alias": ["FlowbotAI"],
+  "resources": {}
+}

@@ -13,17 +13,13 @@ export class CreateTicketTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'FlowbotAI Create Ticket Trigger',
     name: 'createTicketTrigger',
-    icon: 'file:../../../icons/flowbotai.svg',
+    icon: 'file:flowbotai.svg',
     group: ['trigger'],
     version: 1,
     description: 'Triggers from FlowbotAI.',
+    subtitle: '={{$parameter["tool_name"]}}',
     defaults: {
       name: 'FlowbotAI Create Ticket',
-    },
-    codex: {
-      categories: ['Productivity'],
-      subcategories: { Productivity: ['FlowbotAI'] },
-      alias: ['FlowbotAI'],
     },
     inputs: [],
     outputs: ['main'],
@@ -120,7 +116,7 @@ export class CreateTicketTrigger implements INodeType {
       });
     } catch (error) {
       const errorMsg = (error && typeof error === 'object' && 'message' in error)
-        ? (error as any).message
+        ? String((error as { message: unknown }).message)
         : String(error);
       throw new NodeOperationError(
         this.getNode(),
@@ -137,18 +133,18 @@ export class CreateTicketTrigger implements INodeType {
   webhookMethods = {
     default: {
       async checkExists(this: IHookFunctions): Promise<boolean> {
-        const staticData = (this as unknown as IWebhookFunctions).getWorkflowStaticData('node');
+        const staticData = this.getWorkflowStaticData('node');
         return !!staticData.webhookId;
       },
       async create(this: IHookFunctions): Promise<boolean> {
         const mode = this.getMode?.() || 'trigger';
         const workflowId = this.getWorkflow().id;
-        const webhookUrl = (this as unknown as IWebhookFunctions).getNodeWebhookUrl('default');
+        const webhookUrl = this.getNodeWebhookUrl('default');
         const triggerKey = 'CREATE_TICKET_TRIGGER_KEY';
         if (mode === 'manual') {
           try {
             const credentials = await this.getCredentials('flowbotApi');
-            const client = new FlowbotClient(this as any, {
+            const client = new FlowbotClient(this, {
               apiKey: credentials.apiKey as string,
             });
             const headers: Record<string, string> = {
@@ -165,12 +161,12 @@ export class CreateTicketTrigger implements INodeType {
             return true;
           }
         }
-        const staticData = (this as unknown as IWebhookFunctions).getWorkflowStaticData('node');
+        const staticData = this.getWorkflowStaticData('node');
         if (staticData.webhookId) {
           return true;
         }
         const credentials = await this.getCredentials('flowbotApi');
-        const client = new FlowbotClient(this as any, {
+        const client = new FlowbotClient(this, {
           apiKey: credentials.apiKey as string,
         });
         const toolName = this.getNodeParameter('tool_name') as string;
@@ -183,7 +179,7 @@ export class CreateTicketTrigger implements INodeType {
             agentId: agentIds,
             triggerKey,
           };
-          const response = await client.request({
+          const response = await client.request<{ id?: string; subscriptionId?: string }>({
             url: '/subscribe',
             method: 'POST',
             body: subscribeBody,
@@ -196,7 +192,7 @@ export class CreateTicketTrigger implements INodeType {
           return true;
         } catch (error) {
           const errorMsg = (error && typeof error === 'object' && 'message' in error)
-            ? (error as any).message
+            ? String((error as { message: unknown }).message)
             : String(error);
           throw new NodeOperationError(this.getNode(), `Subscription failed: ${errorMsg}`);
         }
@@ -204,13 +200,13 @@ export class CreateTicketTrigger implements INodeType {
 
 
       async delete(this: IHookFunctions): Promise<boolean> {
-        const staticData = (this as unknown as IWebhookFunctions).getWorkflowStaticData('node');
+        const staticData = this.getWorkflowStaticData('node');
         const webhookId = staticData.webhookId;
         if (!webhookId) {
           return true;
         }
         const credentials = await this.getCredentials('flowbotApi');
-        const client = new FlowbotClient(this as any, {
+        const client = new FlowbotClient(this, {
           apiKey: credentials.apiKey as string,
         });
         try {

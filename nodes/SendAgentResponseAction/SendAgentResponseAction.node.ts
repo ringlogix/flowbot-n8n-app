@@ -1,14 +1,15 @@
-import { INodeType, INodeTypeDescription, IExecuteFunctions, NodeOperationError } from 'n8n-workflow';
+import { INodeType, INodeTypeDescription, IExecuteFunctions, IDataObject, NodeOperationError } from 'n8n-workflow';
 import { FlowbotClient } from '../../shared/FlowbotClient';
 
 export class SendAgentResponseAction implements INodeType {
     description: INodeTypeDescription = {
         displayName: 'FlowbotAI Send Agent Response',
         name: 'sendAgentResponse',
-        icon: 'file:../../../icons/flowbotai.svg',
+        icon: 'file:flowbotai.svg',
         group: ['transform'],
         version: 1,
         description: 'Send a message response back to the agent for a specific call.',
+        subtitle: '={{$parameter["call_id"]}}',
         defaults: { name: 'FlowbotAI Send Agent Response' },
         inputs: ['main'],
         outputs: ['main'],
@@ -53,7 +54,7 @@ export class SendAgentResponseAction implements INodeType {
                 apiKey: credentials.apiKey as string,
             });
 
-            const response = await client.request({
+            const response = await client.request<IDataObject>({
                 url: '/send_agent_response',
                 method: 'POST',
                 body: {

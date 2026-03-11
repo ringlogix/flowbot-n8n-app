@@ -11,7 +11,7 @@ export const FLOWBOT_API_BASE_URL = 'https://flowbot.api.appstogo.net';
 export class FlowbotApi implements ICredentialType {
     name = 'flowbotApi';
     displayName = 'FlowbotAI';
-    documentationUrl = '';
+    documentationUrl = 'https://github.com/appstogonet/flowbotai-n8n-app#readme';
     properties: INodeProperties[] = [
         {
             displayName: 'API Key',
@@ -26,7 +26,7 @@ export class FlowbotApi implements ICredentialType {
         type: 'generic',
         properties: {
             headers: {
-                'X-Api-Key': '={{$credentials.apiKey}}',
+                'X-API-KEY': '={{$credentials.apiKey}}',
                 'Flowbot-SourceIntegrationType': 'N8n',
             },
         },

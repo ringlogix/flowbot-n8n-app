@@ -16,6 +16,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsc",
+    "postbuild": "node -e \"const fs=require('fs'),path=require('path');function walk(d){fs.readdirSync(d,{withFileTypes:true}).forEach(e=>{const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name.endsWith('.node.json')||e.name.endsWith('.svg')){const t=path.join('dist',p);fs.mkdirSync(path.dirname(t),{recursive:true});fs.copyFileSync(p,t)}})}walk('nodes')\"",
     "clean": "rimraf dist",
     "prebuild": "npm run clean",
     "lint": "eslint . --ext .ts",
@@ -54,8 +55,6 @@
     "credentials": [
       "dist/credentials/FlowbotApi.credentials.js"
     ],
-    "private": true,
-    "dependencies": {},
     "nodes": [
       "dist/nodes/CreateTicketTrigger/CreateTicketTrigger.node.js",
       "dist/nodes/UpdateTicketTrigger/UpdateTicketTrigger.node.js",
