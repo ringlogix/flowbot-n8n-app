@@ -1,13 +1,15 @@
 import {
   IExecuteFunctions,
   ILoadOptionsFunctions,
+  IHookFunctions,
+  IWebhookFunctions,
   IHttpRequestOptions,
   NodeApiError,
   INode,
 } from 'n8n-workflow';
 import { FLOWBOT_API_BASE_URL } from '../credentials/FlowbotApi.credentials';
 
-type RequestCapable = IExecuteFunctions | ILoadOptionsFunctions | any;
+type RequestCapable = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions;
 
 export class FlowbotClient {
   private readonly baseUrl: string;
@@ -29,7 +31,7 @@ export class FlowbotClient {
     };
   }
 
-  async request<T = any>(options: Partial<IHttpRequestOptions> & { url?: string }): Promise<T> {
+  async request<T = unknown>(options: Partial<IHttpRequestOptions> & { url?: string }): Promise<T> {
     const relative = (options.url ?? '').replace(/^\//, '');
     const url = options.url?.startsWith('http') ? options.url! : `${this.baseUrl}${relative}`;
 
@@ -45,21 +47,30 @@ export class FlowbotClient {
 
     try {
       return await this.ctx.helpers.httpRequest!(opts);
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw this.normalizeError(error);
     }
   }
 
-  private normalizeError(error: any): NodeApiError {
-    const message = error?.error?.message || error?.message || 'Unknown error';
-    const node: INode = this.ctx.getNode?.() || { 
-      name: 'FlowbotClient', 
-      type: 'n8n-nodes-flowbotai.flowbotClient', 
+  private normalizeError(error: unknown): NodeApiError {
+    let message = 'Unknown error';
+    if (error instanceof Error) {
+      message = error.message;
+    } else if (typeof error === 'object' && error !== null) {
+      const obj = error as Record<string, unknown>;
+      const nested = typeof obj.error === 'object' && obj.error !== null
+        ? (obj.error as Record<string, unknown>)
+        : null;
+      message = String(nested?.message ?? obj.message ?? message);
+    }
+    const node: INode = this.ctx.getNode?.() || {
+      name: 'FlowbotClient',
+      type: 'n8n-nodes-flowbotai.flowbotClient',
       typeVersion: 1,
       position: [0, 0],
       parameters: {},
     };
-    return new NodeApiError(node, error, { message });
+    return new NodeApiError(node, { message }, { message });
   }
 
   static async getAgents(helpers: ILoadOptionsFunctions, credentials: { apiKey: string; baseUrl?: string }) {
